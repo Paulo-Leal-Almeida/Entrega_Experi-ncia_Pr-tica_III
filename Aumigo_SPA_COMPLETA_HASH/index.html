@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aumigo — SPA Completa com Hash Routing</title>
+<style>
+body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
+header{background:#2f8f6d;color:white;padding:15px;font-size:20px}
+nav{background:#23644c;padding:10px}
+nav a{color:white;text-decoration:none;margin-right:15px;padding:6px 10px;border-radius:5px}
+nav a:hover, nav a.active{background:#1a4634}
+.container{padding:20px}
+.card{background:white;padding:15px;border-radius:10px;margin-bottom:20px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+img.banner{width:100%;border-radius:12px;margin-bottom:20px}
+.fallback{display:none;background:#ffdddd;color:#900;padding:10px;text-align:center;font-weight:bold;margin-bottom:10px}
+input,select,textarea{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ccc}
+button{padding:10px 15px;border:none;background:#2f8f6d;color:white;border-radius:8px;cursor:pointer}
+button:hover{background:#23644c}
+</style>
+</head>
+<body>
+
+<div id="fallback" class="fallback">Modo básico ativado — Navegação tradicional liberada.</div>
+
+<header>Aumigo — Proteção Animal</header>
+
+<nav>
+  <a href="#/" data-link>Início</a>
+  <a href="#/projetos" data-link>Projetos</a>
+  <a href="#/cadastro" data-link>Cadastro</a>
+</nav>
+
+<div id="app" class="container">Carregando…</div>
+
+<script>
+function fallback(){
+  document.getElementById("fallback").style.display="block";
+  document.getElementById("app").innerHTML="<h2>Modo básico ativo</h2><p>Use os links acima.</p>";
+}
+
+// SPA with hash routing
+try{
+
+const views={
+  "#/": `
+      <img class='banner' src='https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1600&q=80'>
+      <div class='card'>
+        <h2>Bem-vindo à Aumigo!</h2>
+        <p>Somos uma ONG dedicada ao resgate, proteção e adoção de cães e gatos que precisam de uma nova chance.</p>
+      </div>
+      <div class='card'>
+        <h3>Nossos Números:</h3>
+        <ul>
+          <li>📌 538 animais resgatados</li>
+          <li>📌 241 adoções concluídas</li>
+          <li>📌 120 voluntários ativos</li>
+          <li>📌 37 campanhas de castração</li>
+        </ul>
+      </div>
+  `,
+  "#/projetos": `
+      <div class='card'>
+        <h2>Projetos Aumigo</h2>
+        <p>Veja alguns dos nossos projetos mais importantes:</p>
+      </div>
+
+      <div class='card'>
+        <img class='banner' src='https://images.unsplash.com/photo-1444212477490-ca407925329e?auto=format&fit=crop&w=1600&q=80'>
+        <h3>Adoção Responsável</h3>
+        <p>Acompanhamento completo para garantir que cada animal vá para um lar seguro.</p>
+      </div>
+
+      <div class='card'>
+        <img class='banner' src='https://images.unsplash.com/photo-1558618047-f4b511aae74d?auto=format&fit=crop&w=1600&q=80'>
+        <h3>Mutirão de Castração</h3>
+        <p>Controle populacional e prevenção de doenças.</p>
+      </div>
+
+      <div class='card'>
+        <img class='banner' src='https://images.unsplash.com/photo-1553688738-a278b9f063e0?auto=format&fit=crop&w=1600&q=80'>
+        <h3>Resgate 24h</h3>
+        <p>Equipe dedicada para salvar animais abandonados e machucados.</p>
+      </div>
+  `,
+  "#/cadastro": `
+      <div class='card'>
+        <h2>Cadastro de Voluntário</h2>
+        <p>Preencha seus dados para apoiar nossa causa.</p>
+
+        <form id='form'>
+          <label>Nome:</label>
+          <input type='text' id='nome' required minlength='3'>
+
+          <label>Email:</label>
+          <input type='email' id='email' required>
+
+          <label>Telefone:</label>
+          <input type='tel' id='telefone' placeholder='(11) 99999-9999' required>
+
+          <label>Como deseja ajudar?</label>
+          <select id='ajuda' required>
+            <option value=''>Selecione...</option>
+            <option>Voluntariado</option>
+            <option>Doações</option>
+            <option>Lar Temporário</option>
+          </select>
+
+          <button type='submit'>Enviar</button>
+          <p id='status' style='font-weight:bold;margin-top:10px'></p>
+        </form>
+      </div>
+  `
+};
+
+// router
+const router={
+  render(path){
+    document.getElementById("app").innerHTML = views[path] || views["#/"];
+
+    // Ativa link
+    document.querySelectorAll("nav a").forEach(a=>{
+      a.classList.toggle("active", a.getAttribute("href")===path);
+    });
+
+    // Form validation
+    if(path==="#/cadastro"){
+      document.getElementById("form").addEventListener("submit", e=>{
+        e.preventDefault();
+        let nome=document.getElementById("nome").value.trim();
+        let email=document.getElementById("email").value.trim();
+        let tel=document.getElementById("telefone").value.trim();
+        let ajuda=document.getElementById("ajuda").value;
+
+        if(nome.length<3 || !email.includes("@") || tel.length<8 || ajuda===""){
+          document.getElementById("status").style.color="red";
+          document.getElementById("status").textContent="Preencha todos os campos corretamente.";
+          return;
+        }
+        document.getElementById("status").style.color="green";
+        document.getElementById("status").textContent="Cadastro enviado com sucesso!";
+      });
+    }
+  }
+};
+
+window.addEventListener("hashchange",()=>router.render(location.hash));
+router.render(location.hash||"#/");
+
+}catch(e){
+  fallback();
+}
+</script>
+
+<noscript>
+<div class="fallback" style="display:block">JavaScript desativado — modo básico ativo.</div>
+</noscript>
+
+</body>
+</html>
